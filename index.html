@@ -339,7 +339,9 @@ btn:t=>[`.cdc-cta{display:flex;align-items:center;flex-wrap:wrap;gap:16px;}
 .cdc-btn.solid{color:${t.dark} !important;background:linear-gradient(to right,${t.g1},${t.g2}) !important;border-radius:24px;padding:10px 28px;font-size:17px;font-weight:bold;letter-spacing:.05em;box-shadow:0 3px 12px ${rgba(t.acc,.3)};}
 .cdc-btn.solid:hover{transform:translateY(-3px);box-shadow:0 8px 20px ${rgba(t.acc,.45)};}
 .cdc-btn.outline{color:${t.link} !important;border:1.5px solid ${t.link};border-radius:20px;padding:6px 20px;background:#fff;font-size:15px;font-weight:bold;}
-.cdc-btn.outline:hover{background:${t.link};color:#fff !important;}`,['.cdc-cta-tx{font-size:19px;}']],
+.cdc-btn.outline:hover{background:${t.link};color:#fff !important;}
+.cdc-cta.pair .cdc-btn{padding:9px 26px;font-size:16px;border-radius:24px;letter-spacing:.05em;}
+.cdc-cta.pair .cdc-btn.solid{border:1.5px solid transparent;}`,['.cdc-cta-tx{font-size:19px;}']],
 bullets:t=>[`.cdc-ul{margin:0 0 18px;padding-left:22px;font-size:15px;line-height:2;color:#333;}
 .cdc-ul:last-child{margin-bottom:0;}`,[]],
 hr:t=>[`.cdc-hr{border:0;border-top:1.5px solid ${t.line};margin:0 0 18px;}`,[]],
@@ -381,7 +383,7 @@ function buildCSS(theme,used,mode){
  }
  return css;
 }
-function usedTypes(mods){const s=new Set();for(const m of mods){s.add(m.type==='btn2'?'btn':m.type);if(m.type==='card'){(m.children||[]).forEach(c=>s.add(c.type==='btn2'?'btn':c.type));}}return s}
+function usedTypes(mods){const s=new Set();for(const m of mods){s.add(m.type==='btn2'||m.type==='btnpair'?'btn':m.type);if(m.type==='card'){(m.children||[]).forEach(c=>s.add(c.type==='btn2'||c.type==='btnpair'?'btn':c.type));}}return s}
 function liveCSS(){ $('#liveCss').textContent=buildCSS(S.theme,new Set(Object.keys(CSS)),'live'); }
 
 /* ========= 渲染工具 ========= */
@@ -464,16 +466,20 @@ imggrid:{n:'圖片連結格',i:'▦',d:'圖片卡片，點了跳頁',def:(o={})=
   {k:'items',l:'圖片卡',t:'list',add:'新增圖片卡',nu:()=>({img:{src:'',alt:N('圖片')},href:'',nt:false}),of:[IMGF(),{k:'href',l:'連結',t:'url',ph:'/p/412-1004-xxxx.php'},{k:'nt',l:'另開新分頁',t:'check'}]}],
  r:(c,p)=>`<div class="cdc-el cdc-ig c${c.cols||3}">${(c.items||[]).map(it=>`<div class="cdc-ig-col">${it.href?`<a class="cdc-ig-card" href="${esc(it.href)}"${TGT(it.nt)}>${IMG(it.img)}</a>`:`<div class="cdc-ig-card">${IMG(it.img)}</div>`}</div>`).join('')}</div>`},
 btn:{n:'實心按鈕',i:'⬬',d:'漸層底色，報名、問卷',def:()=>({lead:'',text:'連結按鈕',href:'https://',style:'solid',dv:false,nt:true}),
- f:[{k:'text',l:'按鈕文字',t:'text'},{k:'href',l:'連結',t:'url'},{k:'nt',l:'另開新分頁',t:'check'},{k:'style',l:'樣式',t:'select',o:[['solid','實心漸層'],['outline','外框']]},{k:'lead',l:'按鈕左邊的大字（可留空）',t:'text',ph:'例：歡迎企業踴躍報名！'},{k:'dv',l:'上方加分隔線',t:'check'},{k:'align',l:'對齊',t:'select',o:[['left','靠左'],['center','置中']]}],
- r:(c,p)=>`<div class="cdc-el cdc-cta${c.dv?' dv':''}${AL(c)}">${c.lead?`<span class="cdc-cta-tx"${T(p+'lead',c.lead)}</span>`:''}<a class="cdc-btn ${c.style||'solid'}" href="${esc(c.href||'#')}"${TGT(c.nt)}${T(p+'text',c.text,'按鈕文字')}</a></div>`},
+ f:[{k:'text',l:'按鈕文字',t:'text'},{k:'href',l:'連結',t:'url'},{k:'nt',l:'另開新分頁',t:'check'},{k:'style',l:'樣式',t:'select',o:[['solid','實心漸層'],['outline','外框']]},{k:'lead',l:'按鈕左邊的大字（可留空）',t:'text',ph:'例：歡迎企業踴躍報名！'},{k:'dv',l:'上方加分隔線',t:'check'},{k:'align',l:'對齊',t:'select',o:[['left','靠左'],['center','置中']]},
+  {k:'two',l:'旁邊再加一個按鈕（並排）',t:'check'},
+  {k:'text2',l:'第二個按鈕文字',t:'text',show:o=>o.two},{k:'href2',l:'第二個按鈕連結',t:'url',show:o=>o.two},{k:'nt2',l:'第二個按鈕另開新分頁',t:'check',show:o=>o.two},
+  {k:'style2',l:'第二個按鈕樣式',t:'select',o:[['outline','外框'],['solid','實心漸層']],show:o=>o.two}],
+ r:(c,p)=>`<div class="cdc-el cdc-cta${c.dv?' dv':''}${c.two?' pair':''}${AL(c)}">${c.lead?`<span class="cdc-cta-tx"${T(p+'lead',c.lead)}</span>`:''}<a class="cdc-btn ${c.style||'solid'}" href="${esc(c.href||'#')}"${TGT(c.nt)}${T(p+'text',c.text,'按鈕文字')}</a>${c.two?`<a class="cdc-btn ${c.style2||(c.style==='outline'?'solid':'outline')}" href="${esc(c.href2||'#')}"${TGT(c.nt2)}${T(p+'text2',c.text2,'按鈕文字')}</a>`:''}</div>`},
 btn2:{n:'外框按鈕',i:'⬭',d:'外框樣式，次要連結',def:()=>({lead:'',text:'連結按鈕',href:'https://',style:'outline',dv:false,nt:true}),f:[],r:(c,p)=>CH.btn.r(c,p)},
+btnpair:{n:'並排按鈕',i:'⬬⬭',d:'實心＋外框兩個按鈕並排',def:()=>({lead:'',text:'立即報名',href:'https://',style:'solid',dv:false,nt:true,two:true,text2:'了解更多',href2:'https://',style2:'outline',nt2:true}),f:[],r:(c,p)=>CH.btn.r(c,p)},
 bullets:{n:'項目符號清單',i:'•',d:'一般圓點清單',def:(o={})=>({items:g(o,'items',()=>[{html:N('清單項目')},{html:N('清單項目')}])}),
  f:[{k:'items',l:'項目',t:'list',add:'新增項目',nu:()=>({html:N('清單項目')}),of:[{k:'html',l:'內容',t:'rich'}]}],
  r:(c,p)=>`<ul class="cdc-el cdc-ul">${(c.items||[]).map((it,i)=>`<li${H(p+'items.'+i+'.html',it.html)}</li>`).join('')}</ul>`},
 hr:{n:'分隔線',i:'—',d:'細線分隔',def:()=>({}),f:[],r:()=>`<hr class="cdc-el cdc-hr" />`}
 };
 
-CH.btn2.f=CH.btn.f;
+CH.btn2.f=CH.btn.f;CH.btnpair.f=CH.btn.f;
 /* 畫布上可直接新增項目的清單 */
 const ADDS={num:['items','新增項目'],info:['items','新增一列'],bullets:['items','新增項目'],docs:['items','新增檔案'],sites:['items','新增網站'],imgs:['items','新增圖片'],imggrid:['items','新增圖片卡'],table:['groups','新增類別']};
 /* ========= 版面模組 ========= */
